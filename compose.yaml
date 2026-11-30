@@ -1,0 +1,58 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  veiculo:
+    build: ./veiculo
+    ports:
+      - "8081:8081"
+    volumes:
+      - veiculo-dados:/app/data
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  peca:
+    build: ./peca
+    ports:
+      - "8082:8082"
+    volumes:
+      - peca-dados:/app/data
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  ordem-servico:
+    build: ./ordem-servico
+    ports:
+      - "8083:8083"
+    volumes:
+      - ordem-servico-dados:/app/data
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SERVICES_VEICULO_URL: http://veiculo:8081
+      SERVICES_PECA_URL: http://peca:8082
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      veiculo:
+        condition: service_started
+      peca:
+        condition: service_started
+
+volumes:
+  veiculo-dados:
+  peca-dados:
+  ordem-servico-dados:
