@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "VeiculoApplication",
+      "request": "launch",
+      "mainClass": "edu.ifms.veiculo.VeiculoApplication",
+      "projectName": "veiculo",
+      "cwd": "${workspaceFolder}/veiculo"
+    },
+    {
+      "type": "java",
+      "name": "PecaApplication",
+      "request": "launch",
+      "mainClass": "edu.ifms.peca.PecaApplication",
+      "projectName": "peca",
+      "cwd": "${workspaceFolder}/peca"
+    },
+    {
+      "type": "java",
+      "name": "OrdemServicoApplication",
+      "request": "launch",
+      "mainClass": "edu.ifms.ordemservico.OrdemServicoApplication",
+      "projectName": "ordem-servico",
+      "cwd": "${workspaceFolder}/ordem-servico"
+    }
+  ]
+}

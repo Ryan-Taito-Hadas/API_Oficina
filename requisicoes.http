@@ -1,0 +1,86 @@
+### 1. Cadastrar veículo
+POST http://localhost:8081/veiculos
+Content-Type: application/json
+
+{
+  "placa": "ABC1D23",
+  "modelo": "Fiat Uno",
+  "ano": 2015,
+  "nomeCliente": "Ana Souza",
+  "telefoneCliente": "67999990000",
+  "quilometragem": 50000
+}
+
+### 2. Cadastrar peça: óleo
+POST http://localhost:8082/pecas
+Content-Type: application/json
+
+{
+  "nome": "Óleo 5W30 (litro)",
+  "preco": 45.0,
+  "quantidadeEstoque": 20
+}
+
+### 3. Cadastrar peça: filtro de óleo
+POST http://localhost:8082/pecas
+Content-Type: application/json
+
+{
+  "nome": "Filtro de óleo",
+  "preco": 30.0,
+  "quantidadeEstoque": 10
+}
+
+### 4. Abrir ordem de serviço (consulta síncrona a veiculo e peca)
+POST http://localhost:8083/ordens
+Content-Type: application/json
+
+{
+  "veiculoId": 1,
+  "descricao": "Troca de óleo e filtro",
+  "quilometragem": 52000,
+  "valorMaoDeObra": 80.0,
+  "itens": [
+    { "pecaId": 1, "quantidade": 4 },
+    { "pecaId": 2, "quantidade": 1 }
+  ]
+}
+
+### 5. Finalizar ordem de serviço (publica mensagem no RabbitMQ)
+PUT http://localhost:8083/ordens/1/finalizar
+
+### 6. Conferir estoque: óleo deve cair de 20 para 16 e filtro de 10 para 9
+GET http://localhost:8082/pecas
+
+### 7. Conferir veículo: quilometragem 52000 e dataUltimaRevisao preenchida
+GET http://localhost:8081/veiculos/1
+
+### 8. Listar ordens de serviço
+GET http://localhost:8083/ordens
+
+### 9. Erro: veículo inexistente (400)
+POST http://localhost:8083/ordens
+Content-Type: application/json
+
+{
+  "veiculoId": 99,
+  "descricao": "Teste",
+  "quilometragem": 1000,
+  "itens": []
+}
+
+### 10. Erro: estoque insuficiente (400)
+POST http://localhost:8083/ordens
+Content-Type: application/json
+
+{
+  "veiculoId": 1,
+  "descricao": "Teste",
+  "quilometragem": 53000,
+  "itens": [
+    { "pecaId": 2, "quantidade": 50 }
+  ]
+}
+
+### 11. Erro: finalizar ordem já finalizada (400)
+PUT http://localhost:8083/ordens/1/finalizar
